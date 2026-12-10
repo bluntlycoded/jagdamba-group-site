@@ -1,0 +1,54 @@
+  <!-- ================= ENQUIRY FORM =================
+       Delivery: Web3Forms (free). Create an access key at web3forms.com with the client's email address,
+       then paste it into data-access-key below and run `python3 build.py`. Until then the form explains
+       that online enquiries are not active yet and points to the contacts. -->
+  <section class="sec sec--sand" id="enquiry" aria-labelledby="enquiry-title">
+    <div class="wrap enquiry">
+      <div class="enquiry-intro">
+        <p class="eyebrow reveal">Enquiry</p>
+        <h2 id="enquiry-title" class="h2 reveal">Send Us Your Requirement</h2>
+        <p class="sub reveal">Share a few details about your project, tender or supply requirement. The concerned division will get back to you.</p>
+        <ul class="enquiry-points reveal">
+          <li><svg class="ico"><use href="#i-clip"/></svg><span>Quotations and tenders</span></li>
+          <li><svg class="ico"><use href="#i-pile"/></svg><span>Aggregate and material supply</span></li>
+          <li><svg class="ico"><use href="#i-rice"/></svg><span>Rice and paddy processing</span></li>
+          <li><svg class="ico"><use href="#i-building"/></svg><span>Construction and contracting work</span></li>
+        </ul>
+      </div>
+      <form class="enquiry-form reveal" id="enquiry-form" action="https://api.web3forms.com/submit" method="POST" data-access-key="" data-default="{{division}}" novalidate>
+        <input type="hidden" name="subject" value="New website enquiry: Jagdamba Group of Industries">
+        <input type="hidden" name="from_name" value="Jagdamba Group website">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="field">
+          <label for="f-name">Full name <span aria-hidden="true">*</span></label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-phone">Phone <span aria-hidden="true">*</span></label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+\-\s]{10,15}">
+          </div>
+          <div class="field">
+            <label for="f-email">Email <span class="opt">(optional)</span></label>
+            <input id="f-email" name="email" type="email" autocomplete="email">
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-division">Division</label>
+          <select id="f-division" name="division">
+            <option value="General enquiry">General enquiry</option>
+            <option value="Shri Jagdamba Construction &amp; Co." data-key="construction">Shri Jagdamba Construction &amp; Co.</option>
+            <option value="Shri Jagdamba Rice Mill" data-key="rice-mill">Shri Jagdamba Rice Mill</option>
+            <option value="Shri Jagdamba Stone Crusher" data-key="stone-crusher">Shri Jagdamba Stone Crusher</option>
+            <option value="M/s Kailash Kumar" data-key="kailash-kumar">M/s Kailash Kumar</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-msg">Your requirement <span aria-hidden="true">*</span></label>
+          <textarea id="f-msg" name="message" rows="4" required></textarea>
+        </div>
+        <button class="btn btn--accent" type="submit">Send Enquiry</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>

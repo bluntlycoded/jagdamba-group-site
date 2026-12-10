@@ -1,4 +1,4 @@
-/* Jagdamba Group of Industries — quiet, purposeful motion (GSAP + Lenis, same stack as Synapse) */
+/* Jagdamba Group of Industries — quiet, purposeful motion (GSAP + ScrollTrigger + Lenis) */
 (function () {
   var doc = document.documentElement;
 
@@ -36,6 +36,42 @@
     else setTimeout(showWa, 900);
   }
 
+  /* ---------- enquiry form (Web3Forms) ---------- */
+  var form = document.getElementById('enquiry-form');
+  if (form) {
+    var T = function (m) { return window.jgT ? window.jgT(m) : m; };
+    var status = form.querySelector('.form-status');
+    var sel = form.querySelector('select[name="division"]');
+    var def = form.dataset.default;
+    if (def && sel) [].forEach.call(sel.options, function (o) { if (o.dataset.key === def) o.selected = true; });
+    var say = function (msg, kind) { status.textContent = T(msg); status.className = 'form-status' + (kind ? ' is-' + kind : ''); };
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (form.botcheck && form.botcheck.checked) return;
+      var bad = [].filter.call(form.querySelectorAll('[required]'), function (f) { return !f.checkValidity(); });
+      form.querySelectorAll('.field').forEach(function (f) { f.classList.remove('is-bad'); });
+      if (bad.length) {
+        bad.forEach(function (f) { f.closest('.field').classList.add('is-bad'); });
+        bad[0].focus();
+        say('Please fill in your name, a valid phone number and your requirement.', 'error');
+        return;
+      }
+      var key = (form.dataset.accessKey || '').trim();
+      if (!key) { say('Online enquiries will be active shortly. Meanwhile, please reach the division through the contact directory or WhatsApp.', 'info'); return; }
+      var data = new FormData(form); data.append('access_key', key);
+      var btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
+      say('Sending…');
+      fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.success) { form.reset(); if (def && sel) sel.value = sel.querySelector('[data-key="' + def + '"]').value; say('Thank you. Your enquiry has been sent and the team will contact you soon.', 'ok'); }
+          else throw new Error();
+        })
+        .catch(function () { say('Sorry, the enquiry could not be sent. Please try again or use the contact directory.', 'error'); })
+        .then(function () { btn.disabled = false; });
+    });
+  }
+
   /* ---------- header shadow + mobile menu ---------- */
   var header = document.querySelector('.site-header');
   var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
@@ -55,7 +91,7 @@
 
   /* ---------- active nav link ---------- */
   var links = document.querySelectorAll('.nav a');
-  var map = { about: 0, businesses: 1, construction: 1, 'rice-mill': 1, 'stone-crusher': 1, 'kailash-kumar': 1, values: 2, contacts: 3 };
+  var map = { about: 0, companies: 1, construction: 1, 'rice-mill': 1, 'stone-crusher': 1, 'kailash-kumar': 1, process: 2, leadership: 3, values: 3, contact: 4 };
   var spy = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (!e.isIntersecting) return;
@@ -68,6 +104,7 @@
   /* ---------- hero slideshow (one slide per business) ---------- */
   (function () {
     var hero = document.querySelector('.hero');
+    if (!hero) return; // division pages have a single-photo hero
     var slides = hero.querySelectorAll('.slide'), caps = hero.querySelectorAll('.cap'), dots = hero.querySelectorAll('.dot');
     var pauseBtn = hero.querySelector('.hero-pause');
     var MS = 6000, cur = 0, timer = null;
@@ -127,13 +164,12 @@
 
   // hero: card rises, photo settles from a slight zoom (after the preloader, if it's showing)
   var heroIntro = function () {
-    gsap.set('.hero-card', { opacity: 1 });
-    gsap.from('.hero-card', { y: 30, opacity: 0, duration: .9, ease: 'power3.out', delay: .15 });
-    gsap.from('.hero-card > *', { y: 14, opacity: 0, duration: .7, stagger: .08, ease: 'power3.out', delay: .3 });
-    gsap.from('.strip-item', { y: 16, opacity: 0, duration: .6, stagger: .07, ease: 'power2.out', delay: .55 });
+    gsap.set('.hero-copy', { opacity: 1 });
+    gsap.from('.hero-copy > *', { y: 22, opacity: 0, duration: .9, stagger: .1, ease: 'power3.out', delay: .15 });
+    gsap.from('.hero-nav', { y: 16, opacity: 0, duration: .7, ease: 'power2.out', delay: .6 });
   };
   if (document.querySelector('.loader') && !window.__jgLoaderDone) {
-    gsap.set('.hero-card', { opacity: 0 });
+    gsap.set('.hero-copy', { opacity: 0 });
     if (lenis) lenis.stop();
     window.addEventListener('jg:loaderdone', function () { if (lenis) lenis.start(); heroIntro(); }, { once: true });
   } else heroIntro();
@@ -175,13 +211,16 @@
       gsap.to(e.target.querySelectorAll('.dk'), { strokeDashoffset: 0, duration: 1.1, stagger: .18, ease: 'power1.inOut' });
     });
   }, { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('.biz-sketch, .foot-sketch').forEach(function (svg) {
+  document.querySelectorAll('.art').forEach(function (svg) {
     svg.querySelectorAll('.dk').forEach(function (p) { var l = p.getTotalLength(); p.style.strokeDasharray = l + ' ' + l; p.style.strokeDashoffset = l; });
     sketchIO.observe(svg);
   });
 
-  // photo band drifts slower than the page
+  // vision photo drifts; about illustration and flow diagram animate in
   if (window.ScrollTrigger) {
-    gsap.fromTo('.band-media', { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.band', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.vm-photo', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.vm-sec', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.from('.art-sun', { scale: .6, opacity: 0, transformOrigin: '290px 275px', duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '.about-art', start: 'top 80%' } });
+    // flow diagram nodes pop in left to right
+    gsap.from('.fn', { opacity: 0, scale: .85, transformOrigin: 'center', duration: .6, stagger: .08, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.flow', start: 'top 75%' } });
   }
 })();

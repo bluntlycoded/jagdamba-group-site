@@ -1,0 +1,5 @@
+# Search engines only read robots.txt at the root of a domain, so this file takes effect
+# once the site moves to its own domain (e.g. jagdambagroup.in). Update the sitemap URL then.
+User-agent: *
+Allow: /
+Sitemap: https://bluntlycoded.github.io/jagdamba-group-site/sitemap.xml
