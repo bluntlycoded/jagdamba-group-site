@@ -4,7 +4,8 @@ Static site (no framework, served by GitHub Pages) for Jagdamba Group of Industr
 Shri Jagdamba Construction & Co., Shri Jagdamba Rice Mill, Shri Jagdamba Stone Crusher and M/s Kailash Kumar.
 
 ## Pages
-- `index.html` — home: hero, About, Vision/Mission, Commitments, Companies, division summaries, How We Work (drawn flow diagram), Sectors, Leadership, Gallery, Core Values, Contact directory, Enquiry form
+- `index.html` — home: full-screen cover (rotates through the four businesses), Our numbers (count-up), Who We Are, Our Businesses (vertical photo switcher), Milestones, Vision/Mission, Commitments, How We Work, Sectors (photo cards), Leadership, Gallery, Core Values, Contact directory, Enquiry form
+- `logo-options.html` — four logo concepts for the client to choose from (not linked from the site, noindex)
 - `construction.html`, `rice-mill.html`, `stone-crusher.html`, `kailash-kumar.html` — one full page per division (overview, scope of work, process diagram, clients, why us, gallery, contacts, enquiry form, other companies)
 - `404.html` — "page not found" (GitHub Pages serves it for any missing URL)
 
@@ -27,6 +28,10 @@ English; `js/i18n.js` holds the Hindi for each visible English string. If you ch
 add the same text (exactly) as a key in `js/i18n.js` with its Hindi, or it will stay English in Hindi mode.
 
 ## Still to fill in
+- **Milestones:** items with class `ms-item--tbc` in `index.html` show "Year TBC"; fill in the year and text, remove the class.
+- **Our numbers:** add more `.num` blocks (years of experience, projects, employees) once supplied; `data-to` is the final number.
+- **Sectors:** `sx-fig--tbc` lines are placeholders for a notable project or figure.
+- **Cache:** after changing `css/style.css` or `js/*.js`, bump `?v=` in `partials/head.html` / `partials/footer.html` and run the build.
 - **Contacts:** phone / email / address per person and division: the `data-phone`, `data-email`, `data-address` attributes on `index.html` and on each division page. `js/main.js` turns filled values into call, WhatsApp and email links.
 - **WhatsApp:** `data-wa` on the `wa-btn` link in `partials/footer.html` (country code + digits, e.g. `91XXXXXXXXXX`), then `python3 build.py`.
 - **Enquiry form:** create a free access key at web3forms.com using the client's email address, put it in `data-access-key` in `partials/enquiry.html`, then `python3 build.py`. Until then the form validates but tells visitors online enquiries are not active yet.

@@ -91,7 +91,7 @@
 
   /* ---------- active nav link ---------- */
   var links = document.querySelectorAll('.nav a');
-  var map = { about: 0, companies: 1, construction: 1, 'rice-mill': 1, 'stone-crusher': 1, 'kailash-kumar': 1, process: 2, leadership: 3, values: 3, contact: 4 };
+  var map = { about: 0, companies: 1, construction: 1, 'rice-mill': 1, 'stone-crusher': 1, 'kailash-kumar': 1, milestones: 2, process: 3, leadership: 4, values: 4, contact: 5 };
   var spy = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (!e.isIntersecting) return;
@@ -106,6 +106,7 @@
     var hero = document.querySelector('.hero');
     if (!hero) return; // division pages have a single-photo hero
     var slides = hero.querySelectorAll('.slide'), caps = hero.querySelectorAll('.cap'), dots = hero.querySelectorAll('.dot');
+    var curEl = hero.querySelector('.hero-cur');
     var pauseBtn = hero.querySelector('.hero-pause');
     var MS = 6000, cur = 0, timer = null;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,6 +116,7 @@
       [slides, caps, dots].forEach(function (list) { list.forEach(function (el, i) { el.classList.toggle('is-on', i === cur); }); });
       caps.forEach(function (c, i) { c.tabIndex = i === cur ? 0 : -1; });
       dots.forEach(function (d, i) { d.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+      if (curEl) curEl.textContent = ('0' + (cur + 1)).slice(-2);
       // restart the progress bar animation
       var bar = dots[cur].querySelector('span'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
       schedule();
@@ -130,6 +132,8 @@
       schedule();
     }
     dots.forEach(function (d, i) { d.addEventListener('click', function () { show(i); }); });
+    hero.querySelectorAll('.hero-arrow').forEach(function (a) { a.addEventListener('click', function () { show(cur + (+a.dataset.dir)); }); });
+    hero.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') show(cur + 1); else if (e.key === 'ArrowLeft') show(cur - 1); });
     pauseBtn.addEventListener('click', function () { setPaused(!hero.classList.contains('is-paused')); });
     // warm the other slides once the page has settled
     window.addEventListener('load', function () { slides.forEach(function (s) { var im = s.querySelector('img'); im.loading = 'eager'; }); });
@@ -137,6 +141,79 @@
     else if (document.querySelector('.loader') && !window.__jgLoaderDone) window.addEventListener('jg:loaderdone', schedule, { once: true });
     else schedule();
     document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else schedule(); });
+  })();
+
+
+  /* ---------- our businesses: one full-bleed panel at a time (desktop) ---------- */
+  (function () {
+    var bx = document.querySelector('.bx');
+    if (!bx) return;
+    var panels = bx.querySelectorAll('.bx-panel'), tabs = bx.querySelectorAll('.bx-tab');
+    var MS = 7000, cur = 0, timer = null, hold = false, inView = false;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var desktop = window.matchMedia('(min-width: 961px)');
+    bx.style.setProperty('--bx-ms', MS + 'ms');
+    function show(n, focus) {
+      cur = (n + panels.length) % panels.length;
+      panels.forEach(function (p, i) { p.classList.toggle('is-on', i === cur); p.setAttribute('aria-hidden', desktop.matches && i !== cur ? 'true' : 'false'); });
+      tabs.forEach(function (t, i) {
+        var on = i === cur; t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+        var bar = t.querySelector('.bx-tab-bar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+      });
+      run();
+    }
+    function run() {
+      clearTimeout(timer);
+      var auto = !reduce && !hold && inView && desktop.matches && !document.hidden;
+      bx.classList.toggle('is-auto', auto);
+      if (auto) timer = setTimeout(function () { show(cur + 1); }, MS);
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { show(i); });
+      t.addEventListener('mouseenter', function () { if (i !== cur) show(i); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1, true); }
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1, true); }
+      });
+    });
+    // pause while the visitor is pointing at or working inside the section
+    bx.addEventListener('mouseenter', function () { hold = true; run(); });
+    bx.addEventListener('mouseleave', function () { hold = false; run(); });
+    bx.addEventListener('focusin', function () { hold = true; run(); });
+    bx.addEventListener('focusout', function (e) { if (!bx.contains(e.relatedTarget)) { hold = false; run(); } });
+    new IntersectionObserver(function (es) { inView = es[0].isIntersecting; run(); }, { threshold: .35 }).observe(bx);
+    document.addEventListener('visibilitychange', run);
+    if (desktop.addEventListener) desktop.addEventListener('change', function () { show(cur); });
+    // links to #construction, #stone-crusher ... open that business
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      panels.forEach(function (p, i) { if (p.id === id) a.addEventListener('click', function () { show(i); }); });
+    });
+    var start = [].findIndex.call(panels, function (p) { return '#' + p.id === location.hash; });
+    show(start > -1 ? start : 0);
+  })();
+
+  /* ---------- our numbers: count up once, when the strip comes into view ---------- */
+  (function () {
+    var counts = document.querySelectorAll('.count');
+    if (!counts.length || !doc.classList.contains('motion')) return;
+    counts.forEach(function (c) { c.textContent = c.dataset.from || '0'; });
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        cio.unobserve(e.target);
+        var el = e.target, to = +el.dataset.to, from = +(el.dataset.from || 0), t0 = null, D = 1600;
+        (function tick(t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min((t - t0) / D, 1), eased = 1 - Math.pow(1 - k, 3);
+          el.textContent = Math.round(from + (to - from) * eased);
+          if (k < 1) requestAnimationFrame(tick);
+        })(performance.now());
+      });
+    }, { threshold: .6 });
+    counts.forEach(function (c) { cio.observe(c); });
   })();
 
   /* ---------- motion ---------- */
@@ -221,6 +298,8 @@
     gsap.fromTo('.vm-photo', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.vm-sec', start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.from('.art-sun', { scale: .6, opacity: 0, transformOrigin: '290px 275px', duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '.about-art', start: 'top 80%' } });
     // flow diagram nodes pop in left to right
+    // milestone line fills as the visitor scrolls through the timeline
+    if (document.querySelector('.ms')) gsap.to('.ms-fill', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.ms', start: 'top 65%', end: 'bottom 65%', scrub: true } });
     gsap.from('.fn', { opacity: 0, scale: .85, transformOrigin: 'center', duration: .6, stagger: .08, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.flow', start: 'top 75%' } });
   }
 })();
